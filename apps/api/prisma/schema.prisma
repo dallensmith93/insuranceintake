@@ -1,0 +1,71 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum ClaimStatus {
+  DRAFT
+  SUBMITTED
+  UNDER_REVIEW
+  NEEDS_MORE_INFO
+  ESCALATED
+  RESOLVED
+}
+
+model Claim {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  status ClaimStatus @default(DRAFT)
+
+  claimantName  String?
+  claimantEmail String?
+  claimantPhone String?
+
+  incidentDescription String?
+  claimCategory       String?
+
+  extractedData     String?
+  followUpQuestions String?
+  followUpAnswers   String?
+  triageResult      String?
+
+  files  ClaimFile[]
+  events TimelineEvent[]
+  notes  InternalNote[]
+}
+
+model ClaimFile {
+  id         String   @id @default(cuid())
+  claimId    String
+  claim      Claim    @relation(fields: [claimId], references: [id], onDelete: Cascade)
+  fileName   String
+  mimeType   String
+  sizeBytes  Int
+  storedPath String
+  createdAt  DateTime @default(now())
+}
+
+model TimelineEvent {
+  id        String   @id @default(cuid())
+  claimId   String
+  claim     Claim    @relation(fields: [claimId], references: [id], onDelete: Cascade)
+  type      String
+  title     String
+  detail    String?
+  actor     String
+  createdAt DateTime @default(now())
+}
+
+model InternalNote {
+  id        String   @id @default(cuid())
+  claimId   String
+  claim     Claim    @relation(fields: [claimId], references: [id], onDelete: Cascade)
+  body      String
+  createdAt DateTime @default(now())
+}
